@@ -1,0 +1,1 @@
+"""VocalShield AI Schemas Package."""

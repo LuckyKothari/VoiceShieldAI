@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  vocalshield-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: vocalshield-ai:latest
+    container_name: vocalshield_service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - APP_NAME=VocalShield AI
+      - APP_VERSION=0.1.0
+      - PORT=8000
+      - LOG_LEVEL=INFO
+      - ENFORCE_ZERO_RAW_STORAGE=true
+      - MAX_AUDIO_DURATION_SECONDS=30.0
+      - MAX_IMAGE_SIZE_BYTES=26214400
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 4096M
+        reservations:
+          cpus: "1.0"
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocalShield AI — Security Operations Center (SecOps)</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="/" class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <span class="brand-title">VocalShield AI</span>
+          <span class="brand-badge">SecOps v0.1.0</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-target="tab-overview">📊 Overview</button>
+        <button class="nav-tab" data-target="tab-threats">⚡ Threat Feed</button>
+        <button class="nav-tab" data-target="tab-flagged">🚫 Flagged Callers</button>
+        <button class="nav-tab" data-target="tab-sandbox">🧪 Test Sandbox</button>
+        <button class="nav-tab" data-target="tab-models">⚙️ Model Status</button>
+      </nav>
+
+      <div class="system-status">
+        <div class="status-dot"></div>
+        <span>MODELS ACTIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-main">
+
+    <!-- Tab 1: Overview & Metrics -->
+    <section id="tab-overview" class="tab-pane active">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-title">Total Ingested Scans <span>📈</span></div>
+          <div class="metric-value" id="stat-total-scans">0</div>
+          <div class="metric-subtext">Zero raw media persistence</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Deepfake Attack Rate <span>⚠️</span></div>
+          <div class="metric-value" id="stat-deepfake-rate" style="color:var(--threat-spoof);">0.0%</div>
+          <div class="metric-subtext">Synthetic voice/face detections</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">High-Risk Spoofs Blocked <span>🛡️</span></div>
+          <div class="metric-value" id="stat-spoofs-blocked" style="color:var(--cyan-primary);">0</div>
+          <div class="metric-subtext">Prevented fraud attempts</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Average Human Trust <span>👤</span></div>
+          <div class="metric-value" id="stat-avg-trust" style="color:var(--threat-human);">0.0%</div>
+          <div class="metric-subtext">Calibrated authenticity mean</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">p95 Inference Latency <span>⚡</span></div>
+          <div class="metric-value" id="stat-p95-latency" style="color:#a5f3fc;">0.0ms</div>
+          <div class="metric-subtext">Target budget &lt; 500ms</div>
+        </div>
+      </div>
+
+      <!-- Live Threat Table Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📡 Real-Time Detection Telemetry Stream</div>
+          <span style="color:#64748b; font-family:var(--font-mono); font-size:0.75rem;">Live Auto-Refresh (3s)</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event ID</th>
+                <th>Timestamp</th>
+                <th>Modality</th>
+                <th>Threat Level</th>
+                <th>Trust Score</th>
+                <th>Threat Indicators</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center; color:#64748b; padding:2rem;">Loading detection telemetry...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Threat Feed Detailed -->
+    <section id="tab-threats" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">⚡ Comprehensive Detection Telemetry Log</div>
+          <button class="btn btn-secondary" onclick="refreshTelemetry()">🔄 Refresh Feed</button>
+        </div>
+        <p style="color:#94a3b8; margin-bottom: 1.25rem;">
+          Cryptographic audit trail of voice anti-spoofing and visual deepfake classifications. Under strict privacy invariants, raw audio, face images, and spectrograms are destroyed immediately post-inference.
+        </p>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event ID</th>
+                <th>Timestamp</th>
+                <th>Modality</th>
+                <th>Threat Level</th>
+                <th>Trust Score</th>
+                <th>Threat Indicators</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody-full">
+              <!-- Reuses events stream -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Flagged Scam Numbers -->
+    <section id="tab-flagged" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🚫 Flagged Synthetic Spoof & Scam Phone Numbers</div>
+        </div>
+        
+        <!-- Flag Form -->
+        <form id="flag-form" style="display:grid; grid-template-columns: 1fr 2fr auto; gap: 0.75rem; margin-bottom: 1.5rem;">
+          <input type="text" id="flag-phone-input" class="form-input" placeholder="Phone Number (e.g. +12025550199)" required>
+          <input type="text" id="flag-reason-input" class="form-input" placeholder="Attack reason (e.g. AI Voice Clone CEO Fraud)" required>
+          <button type="submit" class="btn btn-danger">🚫 Flag Number</button>
+        </form>
+
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Phone Number</th>
+                <th>Risk Tier</th>
+                <th>Incident Details</th>
+                <th>Count</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="flagged-tbody">
+              <tr>
+                <td colspan="5" style="text-align:center; color:#64748b; padding:2rem;">Loading blacklist...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Interactive Test Sandbox -->
+    <section id="tab-sandbox" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🧪 In-Browser Multi-Modal Threat Detection Sandbox</div>
+        </div>
+        <p style="color:#94a3b8; margin-bottom: 1.5rem;">
+          Test live audio streams and facial portrait images against VocalShield AI's Spectrogram CNN, Xception Neural Net, and Physiological Respiration/Texture Liveness engines.
+        </p>
+
+        <form id="sandbox-form">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <!-- Audio Upload -->
+            <div class="sandbox-upload-zone" onclick="document.getElementById('sandbox-audio-file').click()">
+              <div class="upload-icon">🎙️</div>
+              <h4 style="color:#fff; margin-bottom:0.25rem;">Upload Voice Call Audio</h4>
+              <p style="color:#94a3b8; font-size:0.75rem;">WAV, MP3, OGG, FLAC (Max 25MB)</p>
+              <input type="file" id="sandbox-audio-file" accept="audio/*" style="display:none;">
+            </div>
+
+            <!-- Image Upload -->
+            <div class="sandbox-upload-zone" onclick="document.getElementById('sandbox-image-file').click()">
+              <div class="upload-icon">👤</div>
+              <h4 style="color:#fff; margin-bottom:0.25rem;">Upload Face Portrait Image</h4>
+              <p style="color:#94a3b8; font-size:0.75rem;">JPEG, PNG, WebP (Max 25MB)</p>
+              <input type="file" id="sandbox-image-file" accept="image/*" style="display:none;">
+            </div>
+          </div>
+
+          <div style="text-align:center;">
+            <button type="submit" id="sandbox-submit-btn" class="btn" style="padding: 0.75rem 2rem; font-size: 1rem;">
+              🚀 Run Multi-Modal Threat Scan
+            </button>
+          </div>
+        </form>
+
+        <!-- Sandbox Results Card -->
+        <div id="sandbox-result-card" style="display:none; margin-top:2rem; background:rgba(7,10,19,0.8); border:1px solid var(--border-active); border-radius:16px; padding:1.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+            <h3 style="font-family:var(--font-display); color:#fff; font-size:1.25rem;">Scan Diagnostics & Decision</h3>
+            <span id="res-threat-badge" class="badge"></span>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="background:rgba(255,255,255,0.03); padding:1rem; border-radius:10px;">
+              <div style="font-size:0.75rem; color:#94a3b8;">Human Trust Score</div>
+              <div id="res-trust-score" style="font-family:var(--font-display); font-size:1.65rem; font-weight:700; color:#10b981;">--</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.03); padding:1rem; border-radius:10px;">
+              <div style="font-size:0.75rem; color:#94a3b8;">Synthetic Threat Score</div>
+              <div id="res-threat-score" style="font-family:var(--font-display); font-size:1.65rem; font-weight:700; color:#ef4444;">--</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.03); padding:1rem; border-radius:10px;">
+              <div style="font-size:0.75rem; color:#94a3b8;">Processing Latency</div>
+              <div id="res-latency" style="font-family:var(--font-mono); font-size:1.65rem; font-weight:700; color:#a5f3fc;">--</div>
+            </div>
+          </div>
+
+          <!-- Anomaly Indicators -->
+          <div style="margin-bottom: 1.5rem;">
+            <h5 style="color:#94a3b8; font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Threat Indicators & Biological Diagnostics</h5>
+            <div id="res-indicators"></div>
+          </div>
+
+          <!-- 7x7 Anomaly Activation Map -->
+          <div id="res-heatmap-container" style="display:none;">
+            <h5 style="color:#94a3b8; font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Visual Deepfake 7x7 Spatial Anomaly Heatmap (CAM)</h5>
+            <div id="res-heatmap-grid" class="heatmap-grid-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: System Model Status -->
+    <section id="tab-models" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">⚙️ Machine Learning Models Operational Status</div>
+        </div>
+        <div id="models-container">
+          <p style="color:#64748b;">Loading neural architectures...</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

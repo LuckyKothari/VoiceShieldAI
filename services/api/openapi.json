@@ -1,0 +1,1844 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VocalShield AI API",
+    "description": "The antivirus for the human voice and face \u2014 Real-time deepfake & voice-clone detection engine.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Health & Telemetry"
+        ],
+        "summary": "System Health Check",
+        "description": "Returns current operational status of the VocalShield API and ML engines.",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/status": {
+      "get": {
+        "tags": [
+          "Health & Telemetry"
+        ],
+        "summary": "System Metrics & Telemetry",
+        "description": "Returns host process memory usage, uptime, and privacy enforcement status.",
+        "operationId": "get_telemetry_api_v1_telemetry_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMetrics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analyze/audio": {
+      "post": {
+        "tags": [
+          "Real-Time Inference & Trust Scoring"
+        ],
+        "summary": "Audio Anti-Spoofing & Voice Clone Analysis",
+        "description": "Analyzes an uploaded audio stream in-memory, computing Human vs Synthetic Trust Scores and respiration dynamics.",
+        "operationId": "analyze_audio_api_v1_analyze_audio_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_audio_api_v1_analyze_audio_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAnalysisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analyze/image": {
+      "post": {
+        "tags": [
+          "Real-Time Inference & Trust Scoring"
+        ],
+        "summary": "Visual Deepfake & Facial Forgery Analysis",
+        "description": "Analyzes an uploaded face image in-memory, extracting 7x7 spatial anomaly activation maps and dermis texture liveness.",
+        "operationId": "analyze_image_api_v1_analyze_image_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_image_api_v1_analyze_image_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageAnalysisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analyze/multimodal": {
+      "post": {
+        "tags": [
+          "Real-Time Inference & Trust Scoring"
+        ],
+        "summary": "Multi-Modal Joint Trust Scoring",
+        "description": "Fuses joint audio and visual byte streams in-memory into a unified Human % vs. Synthetic % Trust Score.",
+        "operationId": "analyze_multimodal_api_v1_analyze_multimodal_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_multimodal_api_v1_analyze_multimodal_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiModalAnalysisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/status": {
+      "get": {
+        "tags": [
+          "Real-Time Inference & Trust Scoring"
+        ],
+        "summary": "ML Inference Models Operational Status",
+        "description": "Returns metadata, active device placement, and health of loaded neural models.",
+        "operationId": "get_models_status_api_v1_models_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/threats/events": {
+      "get": {
+        "tags": [
+          "Threat Intelligence & Audit Logging"
+        ],
+        "summary": "Query Threat Audit Logs",
+        "description": "Retrieve paginated, privacy-preserving detection telemetry records with optional threat level and modality filters.",
+        "operationId": "get_threat_events_api_v1_threats_events_get",
+        "parameters": [
+          {
+            "name": "threat_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "VERIFIED_HUMAN",
+                    "SUSPICIOUS_LOW_CONFIDENCE",
+                    "AI_GENERATED_THREAT",
+                    "HIGH_RISK_SPOOF"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by threat level tier",
+              "title": "Threat Level"
+            },
+            "description": "Filter by threat level tier"
+          },
+          {
+            "name": "modality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "audio",
+                    "image",
+                    "multimodal"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by modality (audio, image, multimodal)",
+              "title": "Modality"
+            },
+            "description": "Filter by modality (audio, image, multimodal)"
+          },
+          {
+            "name": "min_synthetic_score",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 100.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Minimum synthetic threat score",
+              "title": "Min Synthetic Score"
+            },
+            "description": "Minimum synthetic threat score"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatEventsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/threats/stats": {
+      "get": {
+        "tags": [
+          "Threat Intelligence & Audit Logging"
+        ],
+        "summary": "SecOps Intelligence Analytics",
+        "description": "Retrieve real-time telemetry metrics: deepfake detection rate, total scans, p95 latency, and threat breakdown.",
+        "operationId": "get_threat_stats_api_v1_threats_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatStatistics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/threats/flagged": {
+      "get": {
+        "tags": [
+          "Threat Intelligence & Audit Logging"
+        ],
+        "summary": "List Flagged Scam Numbers",
+        "description": "Retrieve paginated list of numbers flagged for synthetic vishing and audio deepfake scams.",
+        "operationId": "list_flagged_numbers_api_v1_threats_flagged_get",
+        "parameters": [
+          {
+            "name": "threat_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "VERIFIED_HUMAN",
+                    "SUSPICIOUS_LOW_CONFIDENCE",
+                    "AI_GENERATED_THREAT",
+                    "HIGH_RISK_SPOOF"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by threat level tier",
+              "title": "Threat Level"
+            },
+            "description": "Filter by threat level tier"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlaggedNumbersResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Threat Intelligence & Audit Logging"
+        ],
+        "summary": "Flag Deepfake Scam Number",
+        "description": "Add or update a suspicious phone number involved in synthetic spoofing.",
+        "operationId": "flag_number_api_v1_threats_flagged_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagNumberRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlaggedNumberRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/threats/flagged/{phone_number}": {
+      "get": {
+        "tags": [
+          "Threat Intelligence & Audit Logging"
+        ],
+        "summary": "Check Phone Number Flagged Status",
+        "description": "Check if a specific phone number is flagged as an active vishing or voice spoof threat.",
+        "operationId": "check_number_status_api_v1_threats_flagged__phone_number__get",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Phone Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckNumberResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Threat Intelligence & Audit Logging"
+        ],
+        "summary": "Unflag / Remove Phone Number",
+        "description": "Remove a phone number from the active flagged database.",
+        "operationId": "unflag_number_api_v1_threats_flagged__phone_number__delete",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Phone Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "title": "Response Unflag Number Api V1 Threats Flagged  Phone Number  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/verify-transaction-caller": {
+      "post": {
+        "tags": [
+          "Enterprise Banking Anti-Fraud API"
+        ],
+        "summary": "Real-Time Bank Transaction Voice Authorization",
+        "description": "Evaluates caller voice against synthetic speech clones, cross-references the flagged scam database, and returns deterministic bank fraud action decisions (APPROVE, STEP_UP_AUTH, BLOCK).",
+        "operationId": "verify_transaction_caller_api_v1_bank_verify_transaction_caller_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_transaction_caller_api_v1_bank_verify_transaction_caller_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCallerVerificationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bank/register-client": {
+      "post": {
+        "tags": [
+          "Enterprise Banking Anti-Fraud API"
+        ],
+        "summary": "Provision Bank Partner API Credentials",
+        "description": "Provision a new cryptographic API key and rate limit quota for an enterprise financial partner.",
+        "operationId": "register_bank_client_api_v1_bank_register_client_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterBankClientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterBankClientResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AudioAnalysisResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "human_trust_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Human Trust Score",
+            "description": "Authentic Human Voice Trust %"
+          },
+          "synthetic_threat_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Synthetic Threat Score",
+            "description": "Synthetic AI Voice Clone Threat %"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "threat_indicators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Threat Indicators"
+          },
+          "voice_details": {
+            "$ref": "#/components/schemas/ModalityScoreBreakdown"
+          },
+          "liveness_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivenessScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processing_latency_ms": {
+            "type": "number",
+            "title": "Processing Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "human_trust_score",
+          "synthetic_threat_score",
+          "threat_level",
+          "confidence",
+          "voice_details",
+          "processing_latency_ms"
+        ],
+        "title": "AudioAnalysisResponse",
+        "description": "Response contract for POST /api/v1/analyze/audio."
+      },
+      "BankCallerVerificationResponse": {
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "title": "Transaction Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "STEP_UP_AUTH",
+              "BLOCK"
+            ],
+            "title": "Decision",
+            "description": "Actionable bank fraud engine decision: APPROVE, STEP_UP_AUTH, or BLOCK"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "human_trust_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Human Trust Score"
+          },
+          "synthetic_threat_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Synthetic Threat Score"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level"
+          },
+          "is_caller_flagged": {
+            "type": "boolean",
+            "title": "Is Caller Flagged",
+            "description": "Whether caller phone number is on the active spoofing blacklist"
+          },
+          "threat_indicators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Threat Indicators"
+          },
+          "recommended_action": {
+            "type": "string",
+            "title": "Recommended Action"
+          },
+          "processing_latency_ms": {
+            "type": "number",
+            "title": "Processing Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "decision",
+          "reason",
+          "human_trust_score",
+          "synthetic_threat_score",
+          "threat_level",
+          "is_caller_flagged",
+          "recommended_action",
+          "processing_latency_ms"
+        ],
+        "title": "BankCallerVerificationResponse",
+        "description": "Response contract for POST /api/v1/bank/verify-transaction-caller."
+      },
+      "Body_analyze_audio_api_v1_analyze_audio_post": {
+        "properties": {
+          "audio_file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio File",
+            "description": "Audio file buffer (WAV, MP3, PCM)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio_file"
+        ],
+        "title": "Body_analyze_audio_api_v1_analyze_audio_post"
+      },
+      "Body_analyze_image_api_v1_analyze_image_post": {
+        "properties": {
+          "image_file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image File",
+            "description": "Image file buffer (JPEG, PNG, WebP)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image_file"
+        ],
+        "title": "Body_analyze_image_api_v1_analyze_image_post"
+      },
+      "Body_analyze_multimodal_api_v1_analyze_multimodal_post": {
+        "properties": {
+          "audio_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio File",
+            "description": "Optional Audio file buffer"
+          },
+          "image_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image File",
+            "description": "Optional Image file buffer"
+          }
+        },
+        "type": "object",
+        "title": "Body_analyze_multimodal_api_v1_analyze_multimodal_post"
+      },
+      "Body_verify_transaction_caller_api_v1_bank_verify_transaction_caller_post": {
+        "properties": {
+          "caller_phone": {
+            "type": "string",
+            "title": "Caller Phone",
+            "description": "Caller phone number (e.g. +12025550199)"
+          },
+          "transaction_id": {
+            "type": "string",
+            "title": "Transaction Id",
+            "description": "Bank transaction / wire transfer reference ID"
+          },
+          "audio_file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio File",
+            "description": "Voice call audio sample (WAV, MP3)"
+          },
+          "transaction_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transaction Amount",
+            "description": "Optional transaction amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caller_phone",
+          "transaction_id",
+          "audio_file"
+        ],
+        "title": "Body_verify_transaction_caller_api_v1_bank_verify_transaction_caller_post"
+      },
+      "CheckNumberResponse": {
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "is_flagged": {
+            "type": "boolean",
+            "title": "Is Flagged"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlaggedNumberRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone_number",
+          "is_flagged"
+        ],
+        "title": "CheckNumberResponse",
+        "description": "Status check on whether a phone number is flagged."
+      },
+      "FlagNumberRequest": {
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number",
+            "description": "Phone number to flag (e.g. +12025550199)"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Reason",
+            "description": "Incident description or attack details"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level",
+            "default": "HIGH_RISK_SPOOF"
+          },
+          "reporter_id": {
+            "type": "string",
+            "title": "Reporter Id",
+            "default": "security_analyst"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone_number",
+          "reason"
+        ],
+        "title": "FlagNumberRequest",
+        "description": "Payload to flag a suspicious / deepfake phone number."
+      },
+      "FlaggedNumberRecord": {
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number",
+            "description": "E.164 normalized phone number (e.g. +12025550199)"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level",
+            "default": "HIGH_RISK_SPOOF"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Details regarding the deepfake vishing / scam incident"
+          },
+          "flagged_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Flagged At"
+          },
+          "reporter_id": {
+            "type": "string",
+            "title": "Reporter Id",
+            "description": "Identifier of the reporting entity or model",
+            "default": "system_detection"
+          },
+          "incident_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Incident Count",
+            "default": 1
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone_number",
+          "reason"
+        ],
+        "title": "FlaggedNumberRecord",
+        "description": "Entry representing a known synthetic spoof / scam phone number."
+      },
+      "FlaggedNumbersResponse": {
+        "properties": {
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "flagged_numbers": {
+            "items": {
+              "$ref": "#/components/schemas/FlaggedNumberRecord"
+            },
+            "type": "array",
+            "title": "Flagged Numbers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_count",
+          "limit",
+          "offset",
+          "flagged_numbers"
+        ],
+        "title": "FlaggedNumbersResponse",
+        "description": "Paginated list of flagged phone numbers."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "degraded",
+              "unhealthy"
+            ],
+            "title": "Status",
+            "default": "healthy"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Semantic version of VocalShield AI API"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "Deployment environment (development, staging, production)"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "components": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "environment"
+        ],
+        "title": "HealthResponse",
+        "description": "API Health Check Response contract."
+      },
+      "ImageAnalysisResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "human_trust_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Human Trust Score",
+            "description": "Authentic Human Image Trust %"
+          },
+          "synthetic_threat_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Synthetic Threat Score",
+            "description": "AI Deepfake/GAN Threat %"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "face_detected": {
+            "type": "boolean",
+            "title": "Face Detected"
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bounding Box"
+          },
+          "anomaly_heatmap_grid": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Anomaly Heatmap Grid"
+          },
+          "threat_indicators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Threat Indicators"
+          },
+          "image_details": {
+            "$ref": "#/components/schemas/ModalityScoreBreakdown"
+          },
+          "liveness_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivenessScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processing_latency_ms": {
+            "type": "number",
+            "title": "Processing Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "human_trust_score",
+          "synthetic_threat_score",
+          "threat_level",
+          "confidence",
+          "face_detected",
+          "image_details",
+          "processing_latency_ms"
+        ],
+        "title": "ImageAnalysisResponse",
+        "description": "Response contract for POST /api/v1/analyze/image."
+      },
+      "LivenessScoreBreakdown": {
+        "properties": {
+          "liveness_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Liveness Score"
+          },
+          "is_biologically_live": {
+            "type": "boolean",
+            "title": "Is Biologically Live"
+          },
+          "diagnostics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Diagnostics"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "liveness_score",
+          "is_biologically_live",
+          "latency_ms"
+        ],
+        "title": "LivenessScoreBreakdown",
+        "description": "Biological liveness scoring details."
+      },
+      "ModalityScoreBreakdown": {
+        "properties": {
+          "synthetic_probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Synthetic Probability"
+          },
+          "human_probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Human Probability"
+          },
+          "classification": {
+            "type": "string",
+            "title": "Classification"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "synthetic_probability",
+          "human_probability",
+          "classification",
+          "confidence",
+          "latency_ms"
+        ],
+        "title": "ModalityScoreBreakdown",
+        "description": "Sub-modality scoring details."
+      },
+      "ModelStatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "offline"
+            ],
+            "title": "Status"
+          },
+          "device": {
+            "type": "string",
+            "title": "Device"
+          },
+          "models_loaded": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Models Loaded"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "device",
+          "models_loaded"
+        ],
+        "title": "ModelStatusResponse",
+        "description": "Response contract for GET /api/v1/models/status."
+      },
+      "MultiModalAnalysisResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "human_trust_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Human Trust Score",
+            "description": "Overall Authentic Human Trust %"
+          },
+          "synthetic_threat_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Synthetic Threat Score",
+            "description": "Overall Synthetic Deepfake Threat %"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "threat_indicators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Threat Indicators"
+          },
+          "modality_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Modality Weights"
+          },
+          "voice_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModalityScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModalityScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "liveness_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivenessScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "face_detected": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Face Detected"
+          },
+          "anomaly_heatmap_grid": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anomaly Heatmap Grid"
+          },
+          "processing_latency_ms": {
+            "type": "number",
+            "title": "Processing Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "human_trust_score",
+          "synthetic_threat_score",
+          "threat_level",
+          "confidence",
+          "processing_latency_ms"
+        ],
+        "title": "MultiModalAnalysisResponse",
+        "description": "Response contract for POST /api/v1/analyze/multimodal."
+      },
+      "RegisterBankClientRequest": {
+        "properties": {
+          "client_name": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Client Name",
+            "description": "Official bank or enterprise organization name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "Assigned role: bank_admin, fraud_analyst, or api_client",
+            "default": "api_client"
+          },
+          "rate_limit_per_minute": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 10.0,
+            "title": "Rate Limit Per Minute",
+            "default": 300
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_name"
+        ],
+        "title": "RegisterBankClientRequest",
+        "description": "Payload to register and provision an enterprise banking partner."
+      },
+      "RegisterBankClientResponse": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "client_name": {
+            "type": "string",
+            "title": "Client Name"
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "Secret API key (only displayed once upon provisioning)"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "rate_limit_per_minute": {
+            "type": "integer",
+            "title": "Rate Limit Per Minute"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "client_name",
+          "api_key",
+          "role",
+          "rate_limit_per_minute"
+        ],
+        "title": "RegisterBankClientResponse",
+        "description": "Response containing newly generated client credentials."
+      },
+      "SystemMetrics": {
+        "properties": {
+          "uptime_seconds": {
+            "type": "number",
+            "title": "Uptime Seconds"
+          },
+          "memory_usage_mb": {
+            "type": "number",
+            "title": "Memory Usage Mb"
+          },
+          "active_workers": {
+            "type": "integer",
+            "title": "Active Workers"
+          },
+          "zero_raw_storage_enforced": {
+            "type": "boolean",
+            "title": "Zero Raw Storage Enforced",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "uptime_seconds",
+          "memory_usage_mb",
+          "active_workers"
+        ],
+        "title": "SystemMetrics",
+        "description": "Runtime system performance and resource metrics."
+      },
+      "ThreatEvent": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "audio",
+              "image",
+              "multimodal"
+            ],
+            "title": "Modality"
+          },
+          "human_trust_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Human Trust Score"
+          },
+          "synthetic_threat_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Synthetic Threat Score"
+          },
+          "threat_level": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_HUMAN",
+              "SUSPICIOUS_LOW_CONFIDENCE",
+              "AI_GENERATED_THREAT",
+              "HIGH_RISK_SPOOF"
+            ],
+            "title": "Threat Level"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "threat_indicators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Threat Indicators"
+          },
+          "caller_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Hash"
+          },
+          "phone_number_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number Masked"
+          },
+          "processing_latency_ms": {
+            "type": "number",
+            "title": "Processing Latency Ms"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modality",
+          "human_trust_score",
+          "synthetic_threat_score",
+          "threat_level",
+          "confidence",
+          "processing_latency_ms"
+        ],
+        "title": "ThreatEvent",
+        "description": "Immutable audit record of an anti-spoofing / deepfake detection event."
+      },
+      "ThreatEventsResponse": {
+        "properties": {
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ThreatEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_count",
+          "limit",
+          "offset",
+          "events"
+        ],
+        "title": "ThreatEventsResponse",
+        "description": "Paginated list of threat audit log events."
+      },
+      "ThreatStatistics": {
+        "properties": {
+          "total_scans": {
+            "type": "integer",
+            "title": "Total Scans"
+          },
+          "deepfakes_detected": {
+            "type": "integer",
+            "title": "Deepfakes Detected"
+          },
+          "deepfake_detection_rate_pct": {
+            "type": "number",
+            "title": "Deepfake Detection Rate Pct"
+          },
+          "verified_human_scans": {
+            "type": "integer",
+            "title": "Verified Human Scans"
+          },
+          "high_risk_spoofs_blocked": {
+            "type": "integer",
+            "title": "High Risk Spoofs Blocked"
+          },
+          "avg_human_trust_score": {
+            "type": "number",
+            "title": "Avg Human Trust Score"
+          },
+          "p95_processing_latency_ms": {
+            "type": "number",
+            "title": "P95 Processing Latency Ms"
+          },
+          "threat_level_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Threat Level Distribution"
+          },
+          "top_threat_indicators": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Top Threat Indicators"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_scans",
+          "deepfakes_detected",
+          "deepfake_detection_rate_pct",
+          "verified_human_scans",
+          "high_risk_spoofs_blocked",
+          "avg_human_trust_score",
+          "p95_processing_latency_ms",
+          "threat_level_distribution",
+          "top_threat_indicators"
+        ],
+        "title": "ThreatStatistics",
+        "description": "Aggregated SecOps threat intelligence statistics."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  }
+}

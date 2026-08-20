@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocalShield AI — Consumer Call Screen & Verification Simulator</title>
+  <link rel="stylesheet" href="/static/css/simulator.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header style="max-width:1300px; margin:0 auto 1.5rem auto; display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <span style="font-size:1.75rem;">🛡️</span>
+      <span style="font-family:var(--font-display); font-size:1.4rem; font-weight:700; color:#fff;">VocalShield Consumer Simulator</span>
+    </div>
+    <a href="/dashboard" style="color:var(--cyan-primary); text-decoration:none; font-weight:600; font-size:0.9rem; background:rgba(6,182,212,0.1); border:1px solid var(--border-cyan); padding:0.4rem 1rem; border-radius:8px;">
+      📊 Open SecOps Dashboard &rarr;
+    </a>
+  </header>
+
+  <div class="simulator-container">
+
+    <!-- Left: Smartphone Device Mockup -->
+    <div class="phone-bezel">
+      <!-- Dynamic Island / Top Camera Notch -->
+      <div class="dynamic-island">
+        <div class="camera-lens"></div>
+        <div style="width:30px; height:4px; background:#1e293b; border-radius:2px;"></div>
+      </div>
+
+      <!-- Phone Screen -->
+      <div class="phone-screen">
+        <!-- Caller Header -->
+        <div class="caller-header">
+          <div class="caller-avatar">
+            <div id="avatar-pulse" class="avatar-pulse" style="display:none;"></div>
+            <span id="display-avatar">🏦</span>
+          </div>
+          <h2 id="display-name" class="caller-name">Chase Security Fraud Dept</h2>
+          <div id="display-number" class="caller-number">+1 (800) 555-0144</div>
+          <div id="call-state-label" class="call-state-text">READY FOR INCOMING CALL</div>
+        </div>
+
+        <!-- Protection Shield Overlay Banner -->
+        <div id="banner-container" class="protection-shield-banner" style="display:none;">
+          <div class="shield-title">🛡️ VOCALSHIELD ACTIVE</div>
+          <div class="shield-score">--</div>
+        </div>
+
+        <!-- Live Waveform Visualizer -->
+        <div class="waveform-container">
+          <canvas id="waveform-canvas" width="300" height="70"></canvas>
+        </div>
+
+        <!-- Emergency Action Buttons -->
+        <div>
+          <button id="btn-block" class="btn-action-pill" style="display:none;">
+            🚫 Block & Report Scam Number
+          </button>
+
+          <!-- In-Call Control Buttons -->
+          <div class="call-controls">
+            <button id="btn-trigger-call" class="btn-circle btn-accept" title="Trigger Incoming Call">
+              📞
+            </button>
+            <button id="btn-accept" class="btn-circle btn-accept" style="display:none;" title="Accept Call">
+              📞
+            </button>
+            <button id="btn-decline" class="btn-circle btn-decline" style="display:none;" title="End Call">
+              🛑
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Simulation Control Center -->
+    <div class="sim-panel">
+      <div class="sim-header">
+        <div>
+          <h2 class="sim-title">Interactive Threat Scenarios</h2>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-top:0.25rem;">
+            Experience real-time AI voice-clone detection from the consumer smartphone perspective.
+          </p>
+        </div>
+      </div>
+
+      <!-- Scenarios Grid -->
+      <div class="scenario-grid">
+        <div class="scenario-card" data-scenario="mom">
+          <div class="scenario-icon">👩</div>
+          <div class="scenario-name">Authentic Family Call</div>
+          <div class="scenario-desc">Genuine human speech with natural breath inhalations & pause dynamics.</div>
+        </div>
+
+        <div class="scenario-card active" data-scenario="bank">
+          <div class="scenario-icon">🏦</div>
+          <div class="scenario-name">Bank Fraud Vishing Scam</div>
+          <div class="scenario-desc">Synthetic voice clone posing as bank security requesting OTP codes.</div>
+        </div>
+
+        <div class="scenario-card" data-scenario="ceo">
+          <div class="scenario-icon">👔</div>
+          <div class="scenario-name">CEO Wire Fraud Attack</div>
+          <div class="scenario-desc">Deepfake voice clone demanding an immediate urgent funds transfer.</div>
+        </div>
+      </div>
+
+      <!-- Custom Audio Upload -->
+      <div style="background:rgba(7,10,19,0.7); border:1px solid var(--border-subtle); border-radius:14px; padding:1.25rem; margin-bottom:2rem;">
+        <h4 style="color:#fff; font-size:0.95rem; margin-bottom:0.35rem;">🎙️ Custom Audio Stream Test</h4>
+        <p style="color:#94a3b8; font-size:0.75rem; margin-bottom:0.75rem;">Upload any WAV, MP3, or OGG voice recording to simulate incoming live call.</p>
+        <input type="file" id="custom-audio-upload" accept="audio/*" style="font-size:0.85rem; color:#cbd5e1;">
+      </div>
+
+      <!-- Live Inspection Telemetry Card -->
+      <div style="background:rgba(7,10,19,0.85); border:1px solid var(--border-cyan); border-radius:16px; padding:1.5rem;">
+        <h3 style="font-family:var(--font-display); color:#fff; font-size:1.15rem; margin-bottom:1rem;">
+          ⚡ Live In-Call Threat Telemetry
+        </h3>
+
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem;">
+          <div style="background:rgba(255,255,255,0.03); padding:0.85rem; border-radius:8px;">
+            <div style="font-size:0.75rem; color:#94a3b8;">Human Trust</div>
+            <div id="sim-trust-score" style="font-family:var(--font-display); font-size:1.4rem; font-weight:700; color:#10b981;">--</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03); padding:0.85rem; border-radius:8px;">
+            <div style="font-size:0.75rem; color:#94a3b8;">Synthetic Threat</div>
+            <div id="sim-threat-score" style="font-family:var(--font-display); font-size:1.4rem; font-weight:700; color:#ef4444;">--</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03); padding:0.85rem; border-radius:8px;">
+            <div style="font-size:0.75rem; color:#94a3b8;">Latency</div>
+            <div id="sim-latency" style="font-family:var(--font-mono); font-size:1.4rem; font-weight:700; color:#a5f3fc;">--</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.75rem; color:#64748b; margin-top:1rem;">
+          Privacy Guarantee: In-call audio streams are analyzed in-memory via PyTorch Spectrogram CNN & Breath Liveness filters with zero media persistence.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/static/js/simulator.js"></script>
+</body>
+</html>
