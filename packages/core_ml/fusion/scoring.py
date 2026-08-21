@@ -55,9 +55,9 @@ class TrustScoreCalculator:
         if voice_pred is not None:
             snr = voice_pred.metadata.estimated_snr_db
             duration = voice_pred.metadata.duration_seconds
-            snr_factor = float(np.clip(max(0.1, snr) / self.config.nominal_snr_db, 0.2, 1.0))
-            duration_factor = float(np.clip(duration / self.config.min_audio_duration_nominal_sec, 0.5, 1.0))
-            w_voice = self.config.base_voice_weight * snr_factor * duration_factor
+            snr_factor = float(np.clip(max(0.1, snr) / self.config.nominal_snr_db, 0.5, 1.0))
+            duration_factor = float(np.clip(duration / self.config.min_audio_duration_nominal_sec, 0.7, 1.0))
+            w_voice = 0.85 * snr_factor * duration_factor if image_pred is None else 0.45 * snr_factor * duration_factor
             weights["voice"] = round(w_voice, 4)
             weighted_synthetic_sum += w_voice * voice_pred.synthetic_probability
 
@@ -72,7 +72,7 @@ class TrustScoreCalculator:
         # 2. Vision Modality Weighting
         if image_pred is not None:
             face_factor = 1.0 if image_pred.face_detected else self.config.non_face_weight_multiplier
-            w_image = self.config.base_image_weight * face_factor
+            w_image = 0.85 * face_factor if voice_pred is None else 0.40 * face_factor
             weights["image"] = round(w_image, 4)
             weighted_synthetic_sum += w_image * image_pred.synthetic_probability
 
@@ -86,15 +86,15 @@ class TrustScoreCalculator:
 
         # 3. Liveness Modality Weighting (Physical Biological Anchor)
         if liveness_res is not None:
-            w_liveness = self.config.base_liveness_weight
+            w_liveness = 0.15
             weights["liveness"] = round(w_liveness, 4)
             # Biological liveness inverted to synthetic threat score
             synthetic_liveness_threat = 1.0 - liveness_res.liveness_score
             weighted_synthetic_sum += w_liveness * synthetic_liveness_threat
 
-            if liveness_res.liveness_score < 0.35:
+            if liveness_res.liveness_score < 0.30:
                 indicators.append("ABSENT_PHYSIOLOGICAL_LIVENESS_SIGNATURE")
-            elif not liveness_res.is_biologically_live:
+            elif not liveness_res.is_biologically_live and liveness_res.liveness_score < 0.45:
                 indicators.append("BORDERLINE_BIOLOGICAL_LIVENESS")
 
         # Normalize weights to 100%
@@ -111,7 +111,6 @@ class TrustScoreCalculator:
         human_trust_score = round((1.0 - fused_synthetic_prob) * 100.0, 2)
 
         # 4. Decision Confidence Interval
-        # Agreement metric between active modalities
         active_scores = []
         if voice_pred:
             active_scores.append(voice_pred.synthetic_probability)
@@ -130,20 +129,15 @@ class TrustScoreCalculator:
         confidence = round(float(np.clip(0.60 * polarity + 0.40 * agreement, 0.10, 1.0)), 4)
 
         # 5. Threat Level Decision Classification
-        liveness_val = liveness_res.liveness_score if liveness_res else 0.5
         voice_val = voice_pred.synthetic_probability if voice_pred else 0.0
         image_val = image_pred.synthetic_probability if image_pred else 0.0
 
         threat_level: ThreatLevel
-        if (
-            human_trust_score < self.config.ai_threat_threshold
-            or (voice_val >= 0.85 and liveness_val < 0.25)
-            or (image_val >= 0.85 and liveness_val < 0.25)
-        ):
+        if synthetic_threat_score >= 80.0 or voice_val >= 0.85 or image_val >= 0.85:
             threat_level = "HIGH_RISK_SPOOF"
-        elif human_trust_score < self.config.suspicious_threshold:
+        elif synthetic_threat_score >= 60.0 or voice_val >= 0.65 or image_val >= 0.65:
             threat_level = "AI_GENERATED_THREAT"
-        elif human_trust_score < self.config.verified_human_threshold or liveness_val < 0.40:
+        elif synthetic_threat_score >= 35.0:
             threat_level = "SUSPICIOUS_LOW_CONFIDENCE"
         else:
             threat_level = "VERIFIED_HUMAN"

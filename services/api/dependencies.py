@@ -1,8 +1,9 @@
-"""Dependency Injection Providers for VocalShield AI FastAPI Services."""
-
 from functools import lru_cache
 
-import torch
+try:
+    import torch
+except (ImportError, OSError):
+    torch = None
 
 from packages.core_ml.audio.classifier import VoiceSpoofClassifier
 from packages.core_ml.fusion.config import FusionConfig
@@ -19,7 +20,8 @@ from services.storage.threat_store import ThreatLogStore
 def get_voice_classifier() -> VoiceSpoofClassifier:
     """Provide cached singleton instance of VoiceSpoofClassifier."""
     settings = get_settings()
-    device = "cuda" if settings.model_device == "cuda" and torch.cuda.is_available() else "cpu"
+    has_cuda = torch is not None and torch.cuda.is_available()
+    device = "cuda" if settings.model_device == "cuda" and has_cuda else "cpu"
     return VoiceSpoofClassifier(device=device)
 
 
@@ -27,7 +29,8 @@ def get_voice_classifier() -> VoiceSpoofClassifier:
 def get_image_classifier() -> ImageDeepfakeClassifier:
     """Provide cached singleton instance of ImageDeepfakeClassifier."""
     settings = get_settings()
-    device = "cuda" if settings.model_device == "cuda" and torch.cuda.is_available() else "cpu"
+    has_cuda = torch is not None and torch.cuda.is_available()
+    device = "cuda" if settings.model_device == "cuda" and has_cuda else "cpu"
     return ImageDeepfakeClassifier(device=device)
 
 

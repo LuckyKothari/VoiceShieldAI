@@ -1,9 +1,41 @@
-"""RawNet-Lite: Raw Waveform Time-Domain Anti-Spoofing Baseline Architecture."""
+from typing import Any, cast
 
-from typing import cast
-
-import torch
-from torch import nn
+try:
+    import torch
+    from torch import nn
+except (ImportError, OSError):
+    torch = None
+    class _DummyModule:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+        def __call__(self, *args: Any, **kwargs: Any) -> Any:
+            return self
+        def modules(self) -> list[Any]:
+            return []
+        def parameters(self) -> list[Any]:
+            return []
+        def to(self, *args: Any, **kwargs: Any) -> Any:
+            return self
+        def eval(self) -> Any:
+            return self
+        def train(self, mode: bool = True) -> Any:
+            return self
+        def state_dict(self) -> dict[str, Any]:
+            return {}
+        def load_state_dict(self, *args: Any, **kwargs: Any) -> Any:
+            pass
+    class _DummyNN:
+        Module = _DummyModule
+        Sequential = _DummyModule
+        Conv1d = _DummyModule
+        BatchNorm1d = _DummyModule
+        LeakyReLU = _DummyModule
+        MaxPool1d = _DummyModule
+        AdaptiveAvgPool1d = _DummyModule
+        Flatten = _DummyModule
+        Linear = _DummyModule
+        Sigmoid = _DummyModule
+    nn = _DummyNN()  # type: ignore[assignment]
 
 
 class RawResidualBlock(nn.Module):

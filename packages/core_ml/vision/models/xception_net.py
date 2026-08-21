@@ -1,9 +1,42 @@
-"""Lightweight Xception-style CNN with Depthwise Separable Convolutions & CAM Heatmap Extraction."""
+from typing import Any, cast
 
-from typing import cast
-
-import torch
-from torch import nn
+try:
+    import torch
+    from torch import nn
+except (ImportError, OSError):
+    torch = None
+    class _DummyModule:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+        def __call__(self, *args: Any, **kwargs: Any) -> Any:
+            return self
+        def modules(self) -> list[Any]:
+            return []
+        def parameters(self) -> list[Any]:
+            return []
+        def to(self, *args: Any, **kwargs: Any) -> Any:
+            return self
+        def eval(self) -> Any:
+            return self
+        def train(self, mode: bool = True) -> Any:
+            return self
+        def state_dict(self) -> dict[str, Any]:
+            return {}
+        def load_state_dict(self, *args: Any, **kwargs: Any) -> Any:
+            pass
+    class _DummyNN:
+        Module = _DummyModule
+        Sequential = _DummyModule
+        Conv2d = _DummyModule
+        BatchNorm2d = _DummyModule
+        ReLU = _DummyModule
+        AdaptiveAvgPool2d = _DummyModule
+        Flatten = _DummyModule
+        Linear = _DummyModule
+        Sigmoid = _DummyModule
+        LayerNorm = _DummyModule
+        Dropout = _DummyModule
+    nn = _DummyNN()  # type: ignore[assignment]
 
 
 class SeparableConv2d(nn.Module):

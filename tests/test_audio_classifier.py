@@ -87,3 +87,24 @@ def test_synthetic_audio_benchmark_suite() -> None:
     assert 0.0 <= report.eer <= 100.0
     assert 0.0 <= report.auc_roc <= 1.0
     print(f"\n[Synthetic Benchmark Report] EER: {report.eer}% | AUC: {report.auc_roc} | Mean Latency: {mean_latency:.2f}ms")
+
+
+def test_voice_classifier_checkpoint_save_and_load(tmp_path) -> None:
+    """Verify that model checkpoints can be saved and loaded accurately."""
+    classifier = VoiceSpoofClassifier()
+    audio_bytes = generate_test_wav(duration=2.0, sr=16000)
+
+    # Make initial prediction
+    pred1 = classifier.predict(audio_bytes)
+
+    # Save checkpoint to temporary path
+    checkpoint_file = tmp_path / "test_model.pt"
+    classifier.save_checkpoint(checkpoint_file)
+    assert checkpoint_file.is_file()
+
+    # Load checkpoint into new instance
+    new_classifier = VoiceSpoofClassifier(weights_path=checkpoint_file)
+    pred2 = new_classifier.predict(audio_bytes)
+
+    assert pred1.synthetic_probability == pytest.approx(pred2.synthetic_probability, abs=1e-4)
+    assert pred1.human_probability == pytest.approx(pred2.human_probability, abs=1e-4)

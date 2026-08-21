@@ -147,3 +147,23 @@ curl -X POST "http://localhost:8000/api/v1/bank/verify-transaction-caller" \
 ### 429 Too Many Requests
 - **Cause**: Partner tenant exceeded provisioned queries-per-minute quota.
 - **Remedy**: Inspect `X-RateLimit-Reset` and provision higher quota using `POST /api/v1/bank/register-client`.
+
+---
+
+## 8. Voice Model Training & Dataset Retraining
+
+VocalShield AI includes an automated pipeline to train and fine-tune `DualBranchSpectrogramCNN` on the [Fake or Real Dataset](https://www.kaggle.com/datasets/mohammedabdeldayem/the-fake-or-real-dataset) via `kagglehub`:
+
+### Quick Training Run
+```bash
+# Automated download via kagglehub and train
+python scripts/train_audio_model.py --epochs 10 --batch-size 16
+
+# Train using local dataset path with sample limit for quick benchmarking
+python scripts/train_audio_model.py --dataset-path "/path/to/the-fake-or-real-dataset" --max-samples 1000 --epochs 5
+
+# Custom checkpoint target
+python scripts/train_audio_model.py --output-path packages/core_ml/audio/models/weights/voice_spoof_cnn.pt
+```
+
+Checkpoints saved to `packages/core_ml/audio/models/weights/voice_spoof_cnn.pt` are automatically discovered and loaded upon classifier initialization.

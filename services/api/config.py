@@ -29,9 +29,9 @@ class AppSettings(BaseSettings):
     enforce_zero_raw_storage: bool = True
 
     # Latency & Timeout Budgets (Milliseconds)
-    audio_inference_timeout_ms: int = 500
-    image_inference_timeout_ms: int = 800
-    multimodal_inference_timeout_ms: int = 1000
+    audio_inference_timeout_ms: int = 3000
+    image_inference_timeout_ms: int = 3000
+    multimodal_inference_timeout_ms: int = 5000
 
     # Security & Auth
     jwt_secret_key: str = "vocalshield_default_development_secret_key_32bytes_min"

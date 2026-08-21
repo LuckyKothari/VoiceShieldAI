@@ -47,6 +47,7 @@ htmlcov/
 *.onnx
 *.h5
 *.ckpt
+!packages/core_ml/audio/models/weights/*
 data/
 datasets/
 raw_audio/
