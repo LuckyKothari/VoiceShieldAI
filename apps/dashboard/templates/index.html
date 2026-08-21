@@ -176,18 +176,56 @@
         <form id="sandbox-form">
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
             <!-- Audio Upload -->
-            <div class="sandbox-upload-zone" onclick="document.getElementById('sandbox-audio-file').click()">
-              <div class="upload-icon">🎙️</div>
-              <h4 style="color:#fff; margin-bottom:0.25rem;">Upload Voice Call Audio</h4>
-              <p style="color:#94a3b8; font-size:0.75rem;">WAV, MP3, OGG, FLAC (Max 25MB)</p>
+            <div id="sandbox-audio-zone" class="sandbox-upload-zone">
+              <!-- Default Placeholder State -->
+              <div id="sandbox-audio-placeholder" class="sandbox-zone-placeholder">
+                <div class="upload-icon">🎙️</div>
+                <h4 style="color:#fff; margin-bottom:0.25rem;">Upload Voice Call Audio</h4>
+                <p style="color:#94a3b8; font-size:0.75rem;">WAV, MP3, OGG, FLAC (Max 25MB)</p>
+              </div>
+
+              <!-- Uploaded Preview State -->
+              <div id="sandbox-audio-preview" class="sandbox-zone-preview" style="display:none;">
+                <div class="audio-preview-content">
+                  <div class="audio-player-card">
+                    <button type="button" id="sandbox-audio-play-btn" class="audio-play-btn" aria-label="Play audio">
+                      <span id="sandbox-audio-play-icon">▶</span>
+                    </button>
+                    <div class="audio-info-wrapper">
+                      <div id="sandbox-audio-filename" class="sandbox-file-title" title="Audio file">audio_sample.wav</div>
+                      <div id="sandbox-audio-duration" class="audio-duration-meta">0:00 / 0:00</div>
+                    </div>
+                    <button type="button" id="sandbox-audio-remove-btn" class="preview-remove-btn" title="Remove audio">✕</button>
+                  </div>
+                  <audio id="sandbox-audio-element" preload="metadata" style="display:none;"></audio>
+                  <div class="sandbox-replace-hint">Click to choose another audio file</div>
+                </div>
+              </div>
+
               <input type="file" id="sandbox-audio-file" accept="audio/*" style="display:none;">
             </div>
 
             <!-- Image Upload -->
-            <div class="sandbox-upload-zone" onclick="document.getElementById('sandbox-image-file').click()">
-              <div class="upload-icon">👤</div>
-              <h4 style="color:#fff; margin-bottom:0.25rem;">Upload Face Portrait Image</h4>
-              <p style="color:#94a3b8; font-size:0.75rem;">JPEG, PNG, WebP (Max 25MB)</p>
+            <div id="sandbox-image-zone" class="sandbox-upload-zone">
+              <!-- Default Placeholder State -->
+              <div id="sandbox-image-placeholder" class="sandbox-zone-placeholder">
+                <div class="upload-icon">👤</div>
+                <h4 style="color:#fff; margin-bottom:0.25rem;">Upload Face Portrait Image</h4>
+                <p style="color:#94a3b8; font-size:0.75rem;">JPEG, PNG, WebP (Max 25MB)</p>
+              </div>
+
+              <!-- Uploaded Preview State -->
+              <div id="sandbox-image-preview" class="sandbox-zone-preview" style="display:none;">
+                <div class="image-preview-content">
+                  <div class="image-wrapper">
+                    <img id="sandbox-image-display" src="" alt="Face Portrait Preview" class="sandbox-preview-image">
+                    <button type="button" id="sandbox-image-remove-btn" class="preview-remove-btn image-remove-btn" title="Remove image">✕</button>
+                  </div>
+                  <div id="sandbox-image-filename" class="sandbox-file-title">portrait.jpg</div>
+                  <div class="sandbox-replace-hint">Click to choose another image</div>
+                </div>
+              </div>
+
               <input type="file" id="sandbox-image-file" accept="image/*" style="display:none;">
             </div>
           </div>

@@ -392,14 +392,21 @@ body {
 
 /* Drag-and-Drop Sandbox */
 .sandbox-upload-zone {
+  position: relative;
   border: 2px dashed rgba(6, 182, 212, 0.3);
   border-radius: 16px;
-  padding: 2.5rem;
+  padding: 1.75rem 1.25rem;
   text-align: center;
   background: rgba(6, 182, 212, 0.02);
   cursor: pointer;
   transition: all 0.2s ease;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .sandbox-upload-zone:hover, .sandbox-upload-zone.dragover {
@@ -408,10 +415,176 @@ body {
   box-shadow: 0 0 24px rgba(6, 182, 212, 0.15);
 }
 
+.sandbox-upload-zone.has-file {
+  border-style: solid;
+  border-color: rgba(6, 182, 212, 0.5);
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.sandbox-zone-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.sandbox-zone-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  animation: fadeIn 0.25s ease;
+}
+
 .upload-icon {
   font-size: 2.5rem;
   color: var(--cyan-primary);
   margin-bottom: 0.75rem;
+}
+
+/* Audio Sandbox Preview Styles */
+.audio-preview-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.audio-player-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: rgba(10, 15, 29, 0.9);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
+}
+
+.audio-play-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--cyan-primary);
+  color: #070a13;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+  flex-shrink: 0;
+}
+
+.audio-play-btn:hover {
+  background: #22d3ee;
+  transform: scale(1.06);
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.7);
+}
+
+.audio-play-btn.playing {
+  background: #10b981;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.6);
+}
+
+.audio-info-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.audio-duration-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 0.2rem;
+}
+
+/* Image Sandbox Preview Styles */
+.image-preview-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.sandbox-preview-image {
+  max-height: 130px;
+  max-width: 100%;
+  border-radius: 10px;
+  object-fit: contain;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Shared File Title & Remove Buttons */
+.sandbox-file-title {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-remove-btn {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: bold;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.preview-remove-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.image-remove-btn {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.sandbox-replace-hint {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: 0.35rem;
+  text-align: center;
 }
 
 /* 7x7 Heatmap Grid */

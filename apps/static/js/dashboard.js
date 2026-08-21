@@ -191,8 +191,245 @@ function initSandbox() {
   const imageInput = document.getElementById('sandbox-image-file');
   const resultCard = document.getElementById('sandbox-result-card');
 
+  const audioZone = document.getElementById('sandbox-audio-zone');
+  const audioPlaceholder = document.getElementById('sandbox-audio-placeholder');
+  const audioPreview = document.getElementById('sandbox-audio-preview');
+  const audioFilename = document.getElementById('sandbox-audio-filename');
+  const audioPlayBtn = document.getElementById('sandbox-audio-play-btn');
+  const audioPlayIcon = document.getElementById('sandbox-audio-play-icon');
+  const audioElement = document.getElementById('sandbox-audio-element');
+  const audioDuration = document.getElementById('sandbox-audio-duration');
+  const audioRemoveBtn = document.getElementById('sandbox-audio-remove-btn');
+
+  const imageZone = document.getElementById('sandbox-image-zone');
+  const imagePlaceholder = document.getElementById('sandbox-image-placeholder');
+  const imagePreview = document.getElementById('sandbox-image-preview');
+  const imageFilename = document.getElementById('sandbox-image-filename');
+  const imageDisplay = document.getElementById('sandbox-image-display');
+  const imageRemoveBtn = document.getElementById('sandbox-image-remove-btn');
+
   if (!form) return;
 
+  let currentAudioUrl = null;
+  let currentImageUrl = null;
+
+  function formatTime(seconds) {
+    if (isNaN(seconds) || !isFinite(seconds)) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  }
+
+  // --- AUDIO UPLOAD & PLAYBACK HANDLING ---
+  function handleAudioFile(file) {
+    if (!file) return;
+    if (currentAudioUrl) {
+      URL.revokeObjectURL(currentAudioUrl);
+    }
+    currentAudioUrl = URL.createObjectURL(file);
+    audioElement.src = currentAudioUrl;
+    audioFilename.textContent = file.name;
+    audioFilename.title = file.name;
+    audioDuration.textContent = '0:00';
+
+    audioPlayBtn.classList.remove('playing');
+    audioPlayIcon.textContent = '▶';
+
+    if (audioPlaceholder) audioPlaceholder.style.display = 'none';
+    if (audioPreview) audioPreview.style.display = 'flex';
+    if (audioZone) audioZone.classList.add('has-file');
+  }
+
+  function resetAudio() {
+    if (currentAudioUrl) {
+      URL.revokeObjectURL(currentAudioUrl);
+      currentAudioUrl = null;
+    }
+    if (audioElement) {
+      audioElement.pause();
+      audioElement.src = '';
+    }
+    if (audioInput) audioInput.value = '';
+    if (audioPlayBtn) audioPlayBtn.classList.remove('playing');
+    if (audioPlayIcon) audioPlayIcon.textContent = '▶';
+    if (audioDuration) audioDuration.textContent = '0:00 / 0:00';
+    if (audioPlaceholder) audioPlaceholder.style.display = 'flex';
+    if (audioPreview) audioPreview.style.display = 'none';
+    if (audioZone) audioZone.classList.remove('has-file');
+  }
+
+  if (audioZone && audioInput) {
+    audioZone.addEventListener('click', (e) => {
+      if (e.target.closest('#sandbox-audio-play-btn') || e.target.closest('#sandbox-audio-remove-btn')) {
+        return;
+      }
+      audioInput.click();
+    });
+
+    audioInput.addEventListener('change', () => {
+      if (audioInput.files && audioInput.files[0]) {
+        handleAudioFile(audioInput.files[0]);
+      }
+    });
+  }
+
+  if (audioPlayBtn && audioElement) {
+    audioPlayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!audioElement.src) return;
+
+      if (audioElement.paused) {
+        audioElement.play().then(() => {
+          audioPlayBtn.classList.add('playing');
+          audioPlayIcon.textContent = '⏸';
+        }).catch(err => console.error('Audio playback error:', err));
+      } else {
+        audioElement.pause();
+        audioPlayBtn.classList.remove('playing');
+        audioPlayIcon.textContent = '▶';
+      }
+    });
+
+    audioElement.addEventListener('loadedmetadata', () => {
+      if (audioDuration) {
+        audioDuration.textContent = `0:00 / ${formatTime(audioElement.duration)}`;
+      }
+    });
+
+    audioElement.addEventListener('timeupdate', () => {
+      if (audioDuration) {
+        audioDuration.textContent = `${formatTime(audioElement.currentTime)} / ${formatTime(audioElement.duration)}`;
+      }
+    });
+
+    audioElement.addEventListener('ended', () => {
+      if (audioPlayBtn) audioPlayBtn.classList.remove('playing');
+      if (audioPlayIcon) audioPlayIcon.textContent = '▶';
+      if (audioDuration) {
+        audioDuration.textContent = `0:00 / ${formatTime(audioElement.duration)}`;
+      }
+    });
+  }
+
+  if (audioRemoveBtn) {
+    audioRemoveBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetAudio();
+    });
+  }
+
+  // --- IMAGE UPLOAD & PREVIEW HANDLING ---
+  function handleImageFile(file) {
+    if (!file) return;
+    if (currentImageUrl) {
+      URL.revokeObjectURL(currentImageUrl);
+    }
+    currentImageUrl = URL.createObjectURL(file);
+    if (imageDisplay) imageDisplay.src = currentImageUrl;
+    if (imageFilename) {
+      imageFilename.textContent = file.name;
+      imageFilename.title = file.name;
+    }
+
+    if (imagePlaceholder) imagePlaceholder.style.display = 'none';
+    if (imagePreview) imagePreview.style.display = 'flex';
+    if (imageZone) imageZone.classList.add('has-file');
+  }
+
+  function resetImage() {
+    if (currentImageUrl) {
+      URL.revokeObjectURL(currentImageUrl);
+      currentImageUrl = null;
+    }
+    if (imageDisplay) imageDisplay.src = '';
+    if (imageInput) imageInput.value = '';
+    if (imagePlaceholder) imagePlaceholder.style.display = 'flex';
+    if (imagePreview) imagePreview.style.display = 'none';
+    if (imageZone) imageZone.classList.remove('has-file');
+  }
+
+  if (imageZone && imageInput) {
+    imageZone.addEventListener('click', (e) => {
+      if (e.target.closest('#sandbox-image-remove-btn')) {
+        return;
+      }
+      imageInput.click();
+    });
+
+    imageInput.addEventListener('change', () => {
+      if (imageInput.files && imageInput.files[0]) {
+        handleImageFile(imageInput.files[0]);
+      }
+    });
+  }
+
+  if (imageRemoveBtn) {
+    imageRemoveBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetImage();
+    });
+  }
+
+  // --- DRAG & DROP FOR BOTH ZONES ---
+  if (audioZone) {
+    audioZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      audioZone.classList.add('dragover');
+    });
+
+    audioZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      audioZone.classList.remove('dragover');
+    });
+
+    audioZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      audioZone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith('audio/') || /\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(file.name)) {
+          audioInput.files = e.dataTransfer.files;
+          handleAudioFile(file);
+        } else {
+          alert('Please upload a valid audio file (WAV, MP3, OGG, FLAC).');
+        }
+      }
+    });
+  }
+
+  if (imageZone) {
+    imageZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      imageZone.classList.add('dragover');
+    });
+
+    imageZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      imageZone.classList.remove('dragover');
+    });
+
+    imageZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      imageZone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(file.name)) {
+          imageInput.files = e.dataTransfer.files;
+          handleImageFile(file);
+        } else {
+          alert('Please upload a valid image file (JPEG, PNG, WebP).');
+        }
+      }
+    });
+  }
+
+  // Form submission
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
