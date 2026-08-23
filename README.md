@@ -112,3 +112,6 @@ For detailed architectural specifications, threat modeling, and deployment runbo
 
 ## ⚖️ License
 Apache License 2.0. See [LICENSE](LICENSE) for details.
+
+## Contributors
+* Aditya Patil
